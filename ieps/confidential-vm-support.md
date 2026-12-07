@@ -58,7 +58,7 @@ and applies its launch configuration. Users do not need to request Intel TDX or
 AMD SEV-SNP separately. An ordinary VM should not be created instead of a confidential one.
 
 Hosts must already support confidential computing and have it enabled in BIOS and include the
-required packages. These are prerequisits and getting the host ready is outside the proposal.
+required packages. These are prerequisites and getting the host ready is outside the proposal.
 
 The initial implementation and hardware validation use Intel TDX. The common
 Machine API, provider contract, and attestation challenge construction also
@@ -237,7 +237,7 @@ For an Intel TDX Machine, a successful response looks like:
 For Intel TDX, `QuoteFormat` is `INTELTDXQuote` and `Quote` contains the raw TDX
 quote. An AMD SEV-SNP provider uses `AMDSEVSNPAttestationReport` and a raw SNP
 attestation report. The `reportDataFormat` field identifies how the challenge report data was 
-constructed
+constructed.
 
 Clients authenticate through the normal IronCore API server mechanisms and authorize 
 against `machines/attestation`. Provider routing follows the exec model. Defining external 
@@ -263,12 +263,12 @@ SHA-256(
     nonce ||
     string(machine.metadata.uid) ||
     machine.status.machineID
-)
+) || 32 zero bytes
 ```
 
 The API server passes the constructed bytes to the guest attestation agent through 
 the provider. The provider maps the common 64-byte report data to TDX `REPORTDATA` or SNP
-`REPORT_DATA`. It places the digest at the beginning of REPORTDATA and fill the remaining 
+`REPORT_DATA`. It places the digest at the beginning of REPORTDATA and fills the remaining 
 bytes with zeros. Both technologies can therefore use `reportDataFormat: ironcore.dev/attestation/v1` 
 without changing the common challenge construction. The verifier should be 
 able to independently reconstruct the expected report data.
@@ -426,7 +426,6 @@ the existing IronCore API boundary.
 An annotation could request attestation through reconciliation, but it would
 not provide a natural synchronous response. It also offers weaker validation
 and less discoverability than a typed subresource.
-
 
 ### Integrated Verification or Secret Release
 
